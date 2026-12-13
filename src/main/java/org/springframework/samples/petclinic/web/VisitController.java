@@ -45,6 +45,7 @@ public class VisitController {
     @InitBinder
     public void setAllowedFields(WebDataBinder dataBinder) {
         dataBinder.setAllowedFields("date", "description");
+        dataBinder.setValidator(new VisitValidator());
     }
 
     /**

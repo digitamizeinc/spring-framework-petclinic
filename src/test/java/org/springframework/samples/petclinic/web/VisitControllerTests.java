@@ -1,5 +1,8 @@
 package org.springframework.samples.petclinic.web;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,6 +73,34 @@ class VisitControllerTests {
             .andExpect(model().attributeHasErrors("visit"))
             .andExpect(status().isOk())
             .andExpect(view().name("pets/createOrUpdateVisitForm"));
+    }
+
+    @Test
+    void testProcessNewVisitFormWithFutureDateHasErrors() throws Exception {
+        String futureDate = LocalDate.now().plusDays(1).format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
+
+        mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+            .param("name", "George")
+            .param("description", "Visit Description")
+            .param("date", futureDate)
+        )
+            .andExpect(model().attributeHasErrors("visit"))
+            .andExpect(model().attributeHasFieldErrors("visit", "date"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("pets/createOrUpdateVisitForm"));
+    }
+
+    @Test
+    void testProcessNewVisitFormWithTodayOrPastDateSucceeds() throws Exception {
+        String todayDate = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MM/dd"));
+
+        mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+            .param("name", "George")
+            .param("description", "Visit Description")
+            .param("date", todayDate)
+        )
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/owners/" + TEST_OWNER_ID));
     }
 
     @Test
