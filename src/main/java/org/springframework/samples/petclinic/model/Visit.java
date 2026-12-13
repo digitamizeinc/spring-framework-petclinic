@@ -23,6 +23,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.PastOrPresent;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
@@ -40,6 +41,7 @@ public class Visit extends BaseEntity {
      */
     @Column(name = "visit_date")
     @DateTimeFormat(pattern = "yyyy/MM/dd")
+    @PastOrPresent(message = "{pastOrPresent}")
     private LocalDate date;
 
     /**
