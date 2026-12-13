@@ -1,5 +1,8 @@
 package org.springframework.samples.petclinic.web;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +28,8 @@ class VisitControllerTests {
 
     private static final int TEST_OWNER_ID = 1;
     private static final int TEST_PET_ID = 1;
+
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy/MM/dd");
 
     private final VisitController visitController;
 
@@ -68,6 +73,52 @@ class VisitControllerTests {
             .param("name", "George")
         )
             .andExpect(model().attributeHasErrors("visit"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("pets/createOrUpdateVisitForm"));
+    }
+
+    @Test
+    void testProcessNewVisitFormWithTodayDateSuccess() throws Exception {
+        mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+            .param("name", "George")
+            .param("description", "Visit Description")
+            .param("date", LocalDate.now().format(DATE_FORMAT))
+        )
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/owners/" + TEST_OWNER_ID));
+    }
+
+    @Test
+    void testProcessNewVisitFormWithFutureDateSuccess() throws Exception {
+        mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+            .param("name", "George")
+            .param("description", "Visit Description")
+            .param("date", LocalDate.now().plusDays(7).format(DATE_FORMAT))
+        )
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/owners/" + TEST_OWNER_ID));
+    }
+
+    @Test
+    void testProcessNewVisitFormWithPastDateRejected() throws Exception {
+        mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+            .param("name", "George")
+            .param("description", "Visit Description")
+            .param("date", LocalDate.now().minusDays(1).format(DATE_FORMAT))
+        )
+            .andExpect(model().attributeHasFieldErrorCode("visit", "date", "pastDate"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("pets/createOrUpdateVisitForm"));
+    }
+
+    @Test
+    void testProcessNewVisitFormWithEmptyDateRejected() throws Exception {
+        mockMvc.perform(post("/owners/{ownerId}/pets/{petId}/visits/new", TEST_OWNER_ID, TEST_PET_ID)
+            .param("name", "George")
+            .param("description", "Visit Description")
+            .param("date", "")
+        )
+            .andExpect(model().attributeHasFieldErrorCode("visit", "date", "required"))
             .andExpect(status().isOk())
             .andExpect(view().name("pets/createOrUpdateVisitForm"));
     }

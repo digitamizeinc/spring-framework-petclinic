@@ -47,6 +47,11 @@ public class VisitController {
         dataBinder.setAllowedFields("date", "description");
     }
 
+    @InitBinder("visit")
+    public void initVisitBinder(WebDataBinder dataBinder) {
+        dataBinder.addValidators(new VisitValidator());
+    }
+
     /**
      * Called before each and every @GetMapping or @PostMapping annotated method.
      * 2 goals:
