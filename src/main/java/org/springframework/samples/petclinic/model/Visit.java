@@ -22,12 +22,16 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotEmpty;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
 /**
  * Simple JavaBean domain object representing a visit.
+ * <p>
+ * Field level validation for a visit (e.g. description is required, visit date may not
+ * be in the future) is performed by {@link org.springframework.samples.petclinic.web.VisitValidator}
+ * rather than through Bean Validation annotations here.
+ * </p>
  *
  * @author Ken Krebs
  */
@@ -45,7 +49,6 @@ public class Visit extends BaseEntity {
     /**
      * Holds value of property description.
      */
-    @NotEmpty
     @Column(name = "description")
     private String description;
 
