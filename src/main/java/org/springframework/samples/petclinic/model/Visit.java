@@ -23,6 +23,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.PastOrPresent;
 import java.time.LocalDate;
 import java.time.ZoneId;
 
@@ -40,6 +41,10 @@ public class Visit extends BaseEntity {
      */
     @Column(name = "visit_date")
     @DateTimeFormat(pattern = "yyyy/MM/dd")
+    // "futureDate" is the message key in messages/messages.properties; the inline text
+    // is used directly as the default so the error is readable even where the message
+    // source bundle is not consulted (e.g. unit tests without a wired MessageSource).
+    @PastOrPresent(message = "Visit date cannot be in the future")
     private LocalDate date;
 
     /**
