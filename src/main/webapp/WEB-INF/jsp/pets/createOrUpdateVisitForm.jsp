@@ -10,7 +10,7 @@
         <link rel="stylesheet" href="/webjars/flatpickr/4.6.13/dist/flatpickr.min.css">
         <script src="/webjars/flatpickr/4.6.13/dist/flatpickr.js"></script>
         <script>
-            flatpickr("#date", {});
+            flatpickr("#date", {minDate: "today"});
         </script>
     </jsp:attribute>
     <jsp:body>
@@ -37,6 +37,11 @@
         <form:form modelAttribute="visit" class="form-horizontal">
             <div class="form-group has-feedback">
                 <petclinic:inputField label="Date" name="date"/>
+                <div class="form-group">
+                    <div class="col-sm-offset-2 col-sm-10">
+                        <span class="help-block">The visit date cannot be in the past.</span>
+                    </div>
+                </div>
                 <petclinic:inputField label="Description" name="description"/>
             </div>
 
